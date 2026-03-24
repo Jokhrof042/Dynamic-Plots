@@ -1,0 +1,625 @@
+---
+title: "Presentation(GROUP-4)"
+subtitle: "Dynamic Plots"
+author: "Jokhrof Ahmed Doha<br>Niaz Rahman Kamiub<br>Samia Sultana Reti<br>Mst. Suchurita<br>Md. Yaqub Islam"
+institute: "ISRT"
+date: "2016/12/12 (updated: `r Sys.Date()`)"
+output:
+  xaringan::moon_reader:
+    lib_dir: libs
+    nature:
+      ratio: 16:10
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+---
+```{r setup, include=FALSE} 
+knitr::opts_chunk$set(warning = FALSE, message = FALSE) 
+```
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(plotly)
+library(patchwork)
+library(gapminder)
+library(palmerpenguins)
+library(dygraphs)
+library(ggiraph)
+library(babynames)
+library(gganimate)
+library(hrbrthemes)
+```
+
+class: center, middle, inverse
+
+# plotly
+
+---
+<br><br><br>
+**plotly** is a data visualization library that allows users to create interactive and visually appealing graphs and charts in various programming languages.
+<br><br><br>
+It supports languages such as R, Python and Javascipt.
+<br>
+<br>
+<br>
+Key features:
+- Open source
+- Has an online platform
+- Provides interactivity
+<br><br><br>
+
+```{r, echo=FALSE, results='asis'}
+cat("```r
+install.packages('plotly')
+library(plotly)
+```")
+```
+---
+##Creating scatter plot using plotly:
+```{r plot-B1, eval=FALSE}
+plot_ly(
+  data = mtcars, x=~mpg, y=~disp,
+  type = "scatter", mode = "markers",
+  height = 300, width = 700) 
+  
+```
+```{r plot-label-out, ref.label="plot-B1", echo=FALSE}
+```
+
+Note : If type is not specified, plotly will choose the best possible plot according to the inputs.
+---
+##Add color:
+
+```{r plot-B2, eval=FALSE}
+ plot_ly(
+  data = mtcars, x=~mpg, y=~disp,
+  type = "scatter", mode = "markers", color = I("black"),
+  height = 330, width = 700)
+```
+```{r plot-label-out, ref.label="plot-B2", echo=FALSE}
+```
+---
+##Aesthetic mapping:
+```{r plot-B3, eval=FALSE}
+ plot_ly(
+  data = mtcars, x=~mpg, y=~disp,
+  type = "scatter", mode = "markers",  color = ~as.factor(gear),
+  symbol = ~as.factor(cyl),
+  symbols = c('circle','x','o'),
+  marker = list(size = 6),
+  height = 330, width = 700)
+```
+```{r plot-label-out, ref.label="plot-B3", echo=FALSE}
+```
+
+---
+##Hide Legend:
+```{r plot-B5, eval=FALSE}
+plot_ly(
+  data = mtcars, x = ~mpg, y = ~disp,
+  type = "scatter", mode = "markers", symbol = ~as.factor(cyl), 
+  symbols = c('circle','x','o'),
+  marker = list(size = 6), 
+  height = 330, width = 700) %>%
+  layout(showlegend = FALSE)
+
+```
+```{r plot-label-out, ref.label="plot-B5", echo=FALSE}
+```
+---
+
+##Naming axis and title:
+We can name axis and title using the **layout()** function.
+<br><br><br>
+```{r plot-B6, eval=FALSE}
+plot_ly(
+  data = mtcars,
+  x=~mpg, y=~disp,
+  type = "scatter", mode = "markers", 
+  symbol =~ as.factor(cyl), 
+  symbols = c('circle','x','o'),
+  marker = list(size = 6),
+  height = 500, width = 700
+) %>%
+  layout(
+    title = "scatter plot using plotly",
+    xaxis = list(title = "Miles Per Gallon", showgrid = FALSE),
+    yaxis = list(title = 'Displacment', showgrid = FALSE)
+  )
+```
+---
+```{r plot-label-out, ref.label="plot-B6", echo=FALSE,fig.dim=c(15, 8),out.width="100%"}
+```
+---
+##MOUSE HOVER TEXT:
+.pull-left[
+```{r plot-B9, eval=FALSE}
+plot_ly( data = mtcars ,
+         x = ~mpg, y = ~disp,
+         type = "scatter",
+         mode = "markers",
+         hoverinfo = "text",
+         text = paste(
+           "miles per gallon :",
+            mtcars$mpg,
+            "<br>",
+            "disp :", 
+            mtcars$disp)
+         )
+
+```
+]
+.pull-right[
+```{r plot-label-out, ref.label="plot-B9", echo=FALSE}
+```
+]
+---
+##Add annotation:
+```{r plot-B10, eval=FALSE}
+plot_ly(
+  data = mtcars , x = ~mpg, 
+  y = ~wt,
+  type = "scatter",
+  mode = "markers",
+  hoverinfo = "text",
+  text = paste("miles per gallon :",
+               mtcars$mpg,
+               "<br>",
+               "weight :",
+               mtcars$wt )
+  )%>%
+   add_annotations(
+     x = mtcars$mpg[which.max(mtcars$mpg)],
+     y = mtcars$wt[which.max(mtcars$mpg)],
+     text = "good miles",
+     showarrow = F
+   )
+```
+---
+```{r plot-label-out, ref.label="plot-B10", echo=FALSE,fig.dim=c(15, 8),out.width="100%"}
+```
+---
+##Adding data source
+<br>
+```{r plot-B7, eval=FALSE}
+plot_ly(
+  data = mtcars , x = ~mpg, 
+  y = ~wt,
+  type = "scatter", 
+  mode = "markers",
+  hoverinfo = "text",
+  text = paste("miles per gallon:", 
+               mtcars$mpg, "<br>", "weight:", 
+               mtcars$wt)
+)%>%
+  add_annotations(
+    xref = "paper",
+  yref = "paper",
+  x = .8,
+  y = .8,
+  text = "data source :mtcars"
+  )
+
+```
+---
+```{r plot-label-out, ref.label="plot-B7", echo=FALSE,fig.dim=c(15, 8),out.width="100%"}
+```
+---
+
+##Multiple annotation:
+```{r  plot-B8, eval=FALSE}
+plot_ly(
+  data = mtcars , x = ~mpg, 
+  y = ~wt,
+  type = "scatter", 
+  mode = "markers"
+         )%>%
+  add_annotations(
+    x = mtcars$mpg[which.max(mtcars$mpg)],
+    y = mtcars$wt[which.max(mtcars$mpg)],
+    text = "high miles") %>% 
+  add_annotations(
+    x = mtcars$mpg[which.min(mtcars$mpg)],
+    y = mtcars$wt[which.min(mtcars$mpg)],
+    text = "low miles")
+```
+---
+```{r plot-label-out, ref.label="plot-B8", echo=FALSE, fig.dim=c(15, 8),out.width="100%"}
+```
+---
+class: center, middle, inverse
+
+Animated plot with <br>
+# ggplot and plotly
+
+---
+
+```{r plot-label1, eval=FALSE}
+
+gapminder %>%
+  plot_ly(
+    x = ~gdpPercap, 
+    y = ~lifeExp, 
+    size = ~pop, 
+    color = ~continent, 
+    frame = ~year, 
+    text = ~country, 
+    hoverinfo = "text",
+    type = 'scatter',
+    mode = 'markers'
+  ) %>% layout(
+    xaxis = list(
+    type = "log"),
+    font = list(size = 13)
+  ) %>% animation_opts(
+    1000, easing = "elastic", redraw = FALSE
+  ) %>% animation_button(
+    x = 1, xanchor = "right", y = 0, yanchor = "bottom"
+  ) %>% animation_slider(
+    currentvalue = list(prefix = "YEAR ", font = list(color="red"))
+  )
+```
+---
+```{r plot-label1-out, ref.label="plot-label1", echo=FALSE, warning=FALSE,fig.dim=c(15, 8),out.width="100%"}
+```
+---
+
+```{r large-plot, eval= FALSE, message=FALSE, warning=FALSE}
+
+don <- babynames %>% 
+  filter(name %in% c("Anna", "Patricia", "Helen","Elizabeth")) %>%
+  filter(sex=="F")
+
+don %>%
+  ggplot( aes(x=year, y=n, group=name, color=name)) +
+  geom_line(size = 2) +
+  geom_point() +
+  ggtitle("Popularity of American names in the previous 30 years") +
+  theme_bw(base_size = 18) +
+  ylab("Number of babies born") +
+  transition_reveal(year)
+```
+
+---
+```{r large-plot-out, ref.label="large-plot", echo = FALSE, warning=FALSE, fig.dim=c(15, 8),out.width="100%"}
+```
+
+---
+class: center, middle
+
+### ggplotly()
+
+---
+
+**ggplotly()** is a function which converts a ggplot to an interactive plotly plot.
+
+The function of the **plotly** package.
+<br><br><br>
+.pull-left[
+```{r plot-C1, eval=FALSE}
+p1 <- mtcars %>% 
+  ggplot()+
+  geom_point(aes(x = wt, 
+                 y = mpg))
+ggplotly(p1) %>% 
+  layout(height = 400,
+         width = 400)
+```
+]
+
+.pull-right[
+```{r plot-label-out, ref.label="plot-C1", echo=FALSE, warning=FALSE, message=FALSE}
+```
+]
+---
+### Interactive probability distributions:
+Binomial distribution:
+```{r}
+dat_binom <- tibble(x = 0:10,
+  prob = dbinom(x = x, size = 10, prob = .5),
+  cprob = pbinom(q = x, size = 10, prob = .5))
+```
+.pull-left[
+```{r plot-C2, eval=FALSE}
+p1<-ggplot(data = dat_binom)+
+  geom_col(aes(x = x, 
+               y = prob))
+ggplotly(p1) %>% 
+  layout(width = 400, height =360,
+         title = "Binomial Plot",
+         xaxis = list(title = "X"),
+         yaxis = list(title = "Binomial Probability"),
+         font = list(size = 12))
+```
+]
+
+.pull-right[
+```{r plot-label-out, ref.label="plot-C2", echo=FALSE, warning=FALSE, message=FALSE}
+```
+
+]
+---
+Cumulative binomial probability distribution:
+
+
+```{r plot-C3, eval=FALSE}
+p2 <- ggplot(data = dat_binom) +
+  geom_step(aes(x = x, y = cprob)) +
+  scale_x_continuous(breaks = 0:10) 
+ggplotly(p2) %>% 
+  layout(width = 750, height =340,
+         title = "Cumulative Binomial Plot",
+         xaxis = list(title = "X"),
+         yaxis = list(title = "Cumulative Binomial Probability"),
+         font = list(size = 12))
+```
+
+```{r plot-label-out, ref.label="plot-C3", echo=FALSE, warning=FALSE, message=FALSE}
+```
+
+---
+Cumulative normal probability distribution:
+.pull-left[
+```{r}
+dat_norm <- tibble(
+  x = seq(-4, 4, length = 1001),
+  f = dnorm(x = x, 
+            mean = 0, sd = 1),
+  F = pnorm(q = x, 
+            mean = 0, sd = 1))
+```
+
+```{r plot-C5, eval=FALSE}
+p4 <- ggplot(dat_norm) +
+  geom_line(aes(x, F), size = 2) 
+ggplotly(p4) %>% 
+  layout(title = "Cumulative Normal Plot",
+         xaxis = list(title = "X"),
+         yaxis = list(title = "Cumulative Normal Probability"),
+         width = 500, height =420,
+         font = list(size = 12))
+```
+]
+
+.pull-right[
+```{r plot-label-out, ref.label="plot-C5", echo=FALSE, warning=FALSE, message=FALSE}
+```
+]
+---
+Animated boxplot:<br><br><br>
+We can make animated plots using **plotly**.
+```{r plot-C6, eval=FALSE}
+penguins %>%
+  plot_ly(
+    x = ~sex,
+    y = ~bill_length_mm,
+    type = "box",
+    color = ~as.factor(sex),
+    colors = c("red","purple"),
+    frame = ~year) %>%
+  layout(title = "Interactive boxplot with plotly",
+         xaxis = list(title = "sex in male and female"),
+         yaxis = list(title = "bill length in mm"),
+         height = 600, width = 800
+         
+  )
+```
+---
+
+```{r plot-label-out, ref.label="plot-C6", echo=FALSE, warning=FALSE, message=FALSE}
+```
+
+---
+class: center, middle, inverse
+
+# patchwork
+
+---
+<br><br><br>
+**patchwork** is a package which allows users to combine multiple packages in one single plot.
+
+Key features:
+- Interactive
+- Open source
+- Can work with other interactive R packages such a plotly
+- Supports html format
+- Very simple syntax
+
+<br><br><br>
+
+```{r, echo=FALSE, results='asis'}
+cat("```r
+install.packages('patchwork')
+library(patchwork)
+```")
+```
+
+---
+
+The basic plots:
+```{r}
+p1<-ggplot(penguins)+
+  geom_histogram(aes(x=body_mass_g,
+                     y=after_stat(density)),
+                 col="red",
+                 fill="blue")
+
+p2<-ggplot(penguins)+
+  geom_boxplot(aes(x=body_mass_g,
+                   y=species,
+                   fill=species))
+
+p3<-ggplot(penguins)+
+  geom_point(aes(x = bill_length_mm,
+                 y = flipper_length_mm,
+                 col=species))+
+  geom_smooth(aes(x = bill_length_mm,
+                  y = flipper_length_mm),
+              col="red",
+              method = "lm")
+```
+
+---
+##Combined plots:
+```{r, warning=FALSE, message=FALSE, fig.dim=c(15, 5),out.width="100%"}
+p1+p2/p3
+```
+---
+```{r, warning=FALSE, message=FALSE, fig.dim=c(15, 7),out.width="100%"}
+(p1+p2)/p3
+```
+---
+```{r, warning=FALSE, message=FALSE, fig.dim=c(15, 7),out.width="100%"}
+p1/(p2+p3)
+```
+---
+class: center, middle, inverse
+# hrbrthemes
+---
+**hrbrthemes** is an extension of the **ggplot2** package for creating more visually appealing and thematic plots. 
+```{r, echo=FALSE, results='asis'}
+cat("```r
+install.packages('hrbrthemes')
+library(hrbrthemes)
+```")
+```
+
+.pull-left[
+```{r, plot-T, eval=FALSE, warning=FALSE, message=FALSE}
+ggplot(penguins,
+       aes(x = bill_length_mm,
+           y = body_mass_g ))+
+  geom_point()+
+  theme_modern_rc(
+    base_family = "serif",
+    base_size = 14)+
+  theme(panel.grid.major =
+          element_line(
+            size=1.1,
+          color = "purple"))+
+  theme(panel.grid.minor = 
+          element_line(
+            size=1.1,
+          color ="blue")
+        )
+```
+]
+
+.pull-right[
+```{r plot-label-out, ref.label="plot-T", echo=FALSE, warning=FALSE, message=FALSE}
+```
+]
+
+---
+
+class: center, middle, inverse
+
+# dygraphs
+
+---
+<br><br><br>
+**Dygraphs** is a JavaScript charting library, which offers interactive data visualize of time series data in R.
+
+- Time series analysis
+
+- Zoomable and interactive
+
+- Cross browser compatible
+
+- Real time updates
+
+- Supports csv and json files
+
+<br><br><br>
+
+```{r, echo=FALSE, results='asis'}
+cat("```r
+install.packages('dygraphs')
+library(dygraphs)
+```")
+```
+---
+```{r plot-D, eval=FALSE}
+dygraph(data = nhtemp, 
+         main = "Temperatures New Haven")
+```
+--
+```{r plot-label-out, ref.label="plot-D", echo=FALSE, fig.dim=c(10, 6),out.width="100%"}
+```
+---
+Using range selector:
+```{r plot-D1, eval=FALSE}
+dygraph(data = nhtemp, 
+         main = "Temperatures New Haven",
+        width = 700, height = 420) %>% 
+  dyRangeSelector()
+```
+--
+```{r plot-label-out, ref.label="plot-D1", echo=FALSE, fig.dim=c(10, 4),out.width="100%"}
+```
+
+---
+Multiple time series graph:
+
+```{r plot-D2, eval=FALSE}
+lungDeaths = cbind(mdeaths, fdeaths)
+dygraph(data = lungDeaths, width = 700, height = 380) %>%
+    dySeries(name = "mdeaths", label = "Male",color = "purple") %>%
+    dySeries(name = "fdeaths", label = "Female",color = "orange")%>% 
+  dyRangeSelector()
+```
+
+```{r plot-label-out, ref.label="plot-D2", echo=FALSE, fig.dim=c(10, 4),out.width="100%"}
+```
+
+---
+class: center, middle, inverse
+
+# ggiraph
+
+---
+<br><br><br>
+**ggiraph** is an R package that extends the functionality of the popular **ggplot2** package by adding interactive features to your static ggplots
+<br><br><br>
+Key features of **ggiraph** includes:
+
+- Interactive elements such as tooltips, clickable elements and more
+- HTML output
+
+<br><br><br>
+```{r, echo=FALSE, results='asis'}
+cat("```r
+install.packages('ggiraph')
+library(ggiraph)
+```")
+```
+---
+Linking plots using **ggiraph**:
+```{r plot-E1, eval=FALSE}
+asia <- gapminder %>%
+  filter(continent == "Asia") %>%
+  select(year, country, lifeExp)
+
+p1 <- asia %>% 
+  filter(year == 1982) %>% 
+  ggplot(aes(y = reorder(country, lifeExp), x=lifeExp,
+           tooltip = lifeExp,
+           data_id = country)) +
+  geom_bar_interactive(stat="identity", fill="steelblue") +
+  labs(y="", x="1982") + theme_minimal()
+
+p2 <-asia %>% 
+  filter(year == 2007) %>% 
+  ggplot(aes(y = reorder(country, lifeExp), x=lifeExp,
+                 tooltip = lifeExp,
+                 data_id = country)) +
+  geom_bar_interactive(stat="identity", fill="steelblue") +
+  labs(y="", x="2007") + theme_minimal()
+
+p3 <- (p1 | p2) +
+  plot_annotation(title = "Life Expectancy in Asia")
+girafe(code = print (p3), height_svg = 5)
+```
+---
+```{r plot-label-out, ref.label="plot-E1", echo=FALSE, fig.dim=c(8, 2),out.width="100%"}
+```
+
